@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1b2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="udocker">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>udocker desktop</title>
+<style>
+:root{
+  --header:#0d1b2e; --bg:#17191d; --side:#1d1f24; --card:#22252b; --card2:#2a2e35; --line:#33373f; --hover:#2b3038;
+  --txt:#e8eaed; --mut:#9aa1ac; --fraco:#6d7480;
+  --azul:#1d63ed; --azul-l:#5b93ff; --verde:#3fb950; --verm:#f0565c; --amar:#e3a634;
+  --mono:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 "Roboto","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--azul-l);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- estrutura */
+.app{display:grid;grid-template-rows:52px 1fr 30px;grid-template-columns:232px 1fr;height:100%;grid-template-areas:"hd hd" "sd mn" "ft ft"}
+header{grid-area:hd;background:var(--header);display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #000}
+.logo{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px;white-space:nowrap;min-width:200px}
+.logo .cubo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#2f7bff,#1d4fd0);display:grid;place-items:center}
+.logo .cubo svg{width:18px;height:18px;stroke:#fff}
+.logo small{color:var(--mut);font-weight:400}
+.busca-topo{flex:1;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;background:#1b2b44;border:1px solid #2a3d5c;border-radius:8px;padding:0 10px;height:34px;color:var(--mut)}
+.busca-topo input{flex:1;background:transparent;border:0;outline:0;color:var(--txt);min-width:0}
+kbd{font:11px var(--mono);border:1px solid #3a4c69;border-radius:4px;padding:1px 5px;color:var(--mut)}
+.hd-dir{display:flex;gap:4px;min-width:80px;justify-content:flex-end}
+.ib{all:unset;cursor:pointer;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mut)}
+.ib:hover{background:var(--hover);color:var(--txt)}
+.ib.sm{width:32px;height:32px}
+.ib.perigo:hover{color:var(--verm)}
+.ib:disabled{opacity:.35;pointer-events:none}
+
+aside{grid-area:sd;background:var(--side);border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+aside button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;color:var(--txt);white-space:nowrap}
+aside button:hover{background:var(--hover)}
+aside button.ativo{background:#1d63ed33;color:#a9c6ff}
+aside button.ativo svg{color:var(--azul-l)}
+aside .sep{height:1px;background:var(--line);margin:10px 6px}
+aside .rot{font-size:12px;color:var(--fraco);padding:4px 12px;text-transform:uppercase;letter-spacing:.06em}
+
+main{grid-area:mn;overflow:auto;padding:22px 28px 40px;min-width:0}
+footer{grid-area:ft;background:var(--side);border-top:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 14px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+footer .eng{display:flex;align-items:center;gap:6px;color:var(--txt)}
+footer .esp{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--verde);display:inline-block}
+.dot.off{background:var(--verm)}
+
+/* ---------- elementos */
+h1{font-size:24px;font-weight:500;margin:0}
+.titulo{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.titulo .esp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:0 14px;height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--azul);border-color:var(--azul);color:#fff}
+.btn.pri:hover{background:#2f73f7}
+.btn.verm{background:var(--verm);border-color:var(--verm);color:#fff}
+.btn:disabled{opacity:.45;pointer-events:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.stat .rot{color:var(--mut);font-size:13px}
+.stat .val{font-size:20px;margin-top:2px}
+.stat .val small{font-size:13px;color:var(--mut)}
+.stat svg.graf{width:100%;height:70px;margin-top:10px;display:block}
+.mostrar{display:flex;justify-content:flex-end;margin-bottom:14px}
+.mostrar a{font-size:13px}
+.barra-ferr{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.campo-busca{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:0 10px;height:36px;width:300px;max-width:100%;color:var(--mut)}
+.campo-busca input{flex:1;background:none;border:0;outline:0;color:var(--txt);min-width:0}
+.tgl{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;color:var(--txt)}
+.tgl i{width:34px;height:20px;border-radius:20px;background:#4a505a;position:relative;transition:.15s;flex:none}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s}
+.tgl.on i{background:var(--azul)}
+.tgl.on i::after{left:17px}
+
+table{width:100%;border-collapse:collapse}
+.tabela{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+th{font-weight:500;text-align:left;color:var(--mut);font-size:13px;padding:10px 10px;border-bottom:1px solid var(--line);background:var(--card);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#1f2328}
+td.chk,th.chk{width:40px;padding-right:0}
+td.st{width:26px;padding:0 0 0 4px}
+.nome-l{font-weight:500}
+.sub-id{font:12px var(--mono);color:var(--fraco)}
+.acoes{display:flex;gap:2px;justify-content:flex-end}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--azul);cursor:pointer}
+.ponto{width:10px;height:10px;border-radius:50%;border:2px solid var(--fraco);display:inline-block}
+.ponto.on{background:var(--verde);border-color:var(--verde)}
+.ponto.uso{background:var(--azul-l);border-color:var(--azul-l)}
+.vazio{text-align:center;padding:70px 20px;color:var(--mut)}
+.vazio svg{width:56px;height:56px;color:var(--fraco);margin-bottom:10px}
+.vazio h3{color:var(--txt);font-weight:500;margin:0 0 6px}
+.sel-barra{display:flex;align-items:center;gap:12px;background:#1d63ed22;border:1px solid #1d63ed55;border-radius:6px;padding:6px 10px;margin-bottom:10px}
+
+/* detalhe */
+.migalha{display:flex;align-items:center;gap:8px;color:var(--mut);margin-bottom:6px}
+.det-cab{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.det-cab h1{display:flex;align-items:center;gap:10px}
+.det-info{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-bottom:16px}
+.det-info b{color:var(--txt);font-weight:500}
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.abas button{all:unset;cursor:pointer;padding:10px 14px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
+.abas button:hover{color:var(--txt)}
+.abas button.ativo{color:var(--txt);border-bottom-color:var(--azul)}
+.console{background:#0c0d10;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font:12.5px/1.5 var(--mono);color:#d4d8de;white-space:pre-wrap;word-break:break-all;overflow:auto;height:calc(100vh - 330px);min-height:280px;margin:0}
+.console .pr{color:#7ee787}
+.exec-linha{display:flex;align-items:center;gap:8px;background:#0c0d10;border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;padding:8px 12px;font:13px var(--mono)}
+.exec-linha input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit}
+.graf-grande{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.graf-grande svg{width:100%;height:160px;display:block;margin-top:8px}
+
+/* menu ⋮ */
+.menu{position:fixed;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px;min-width:210px;box-shadow:0 10px 30px #0008;z-index:40;display:none}
+.menu.on{display:block}
+.menu button{all:unset;display:flex;gap:10px;align-items:center;width:100%;box-sizing:border-box;padding:9px 10px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:var(--hover)}
+.menu button.perigo{color:var(--verm)}
+
+/* diálogo */
+.fundo{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:30}
+.fundo.on{display:flex}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:10px;width:min(620px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #000a}
+.dlg .cab{display:flex;align-items:center;padding:16px 20px 6px}
+.dlg .cab h2{flex:1;margin:0;font-size:18px;font-weight:500}
+.dlg .corpo{padding:8px 20px 16px;overflow:auto}
+.dlg .pe{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.dlg .desc{color:var(--mut);margin:0 0 12px}
+.opc{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;color:var(--txt);font-weight:500;margin:6px 0 4px}
+.opc svg{transition:.15s}
+.opc.aberto svg{transform:rotate(90deg)}
+.rot-c{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px;height:36px;outline:0}
+.inp:focus{border-color:var(--azul)}
+textarea.inp{height:auto;min-height:60px;padding:8px 10px;font:13px var(--mono)}
+select.inp{padding-right:6px}
+.par{display:grid;grid-template-columns:1fr 1fr 36px;gap:8px;margin-bottom:8px;align-items:center}
+.porta-l{display:grid;grid-template-columns:1fr auto 1fr 36px;gap:8px;align-items:center;margin-bottom:8px}
+.dica{font-size:12px;color:var(--fraco);margin-top:4px}
+.add{all:unset;cursor:pointer;color:var(--azul-l);font-size:13px;display:inline-flex;gap:4px;align-items:center}
+.toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:#2b3a52;border:1px solid #3c5274;padding:10px 16px;border-radius:8px;z-index:50;display:none;max-width:90vw;box-shadow:0 8px 24px #0008}
+.toast.on{display:block}.toast.erro{background:#4d2224;border-color:#7a3236}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;width:40%;background:var(--azul);animation:pr 1.2s infinite ease-in-out}
+@keyframes pr{0%{margin-left:-40%}100%{margin-left:100%}}
+.hub-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.hub-item:last-child{border-bottom:0}
+.hub-ico{width:38px;height:38px;border-radius:8px;background:var(--card2);display:grid;place-items:center;color:var(--azul-l);flex:none}
+.selo{font-size:11px;border-radius:4px;padding:1px 6px;background:#1d63ed33;color:#a9c6ff;margin-left:6px}
+
+/* ---------- tablet em pé / telas estreitas */
+@media (max-width:980px){
+  .app{grid-template-columns:60px 1fr}
+  aside{padding:10px 6px;align-items:center}
+  aside button{padding:11px;justify-content:center}
+  aside button span,aside .rot{display:none}
+  aside .sep{width:30px}
+  .logo{min-width:0}.logo .txt{display:none}
+  main{padding:18px 16px 30px}
+  .col-porta,.col-ini,.col-criado,.col-iid{display:none}
+}
+@media (max-width:620px){
+  .stats{grid-template-columns:1fr}
+  .busca-topo kbd{display:none}
+  footer .opc-ft{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-ct" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></symbol>
+  <symbol id="i-cfg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-rest" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></symbol>
+  <symbol id="i-vol-t" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+  <symbol id="i-copy"viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+</svg>
+
+<div class="app">
+  <header>
+    <div class="logo"><div class="cubo"><svg class="i"><use href="#i-ct"/></svg></div><span class="txt">udocker <small>desktop</small></span></div>
+    <label class="busca-topo"><svg class="i" style="width:16px"><use href="#i-busca"/></svg>
+      <input id="busca-global" placeholder="Pesquisar imagens no Hub, containers, imagens locais…" onkeydown="if(event.key==='Enter')buscaGlobal(this.value)"><kbd>Ctrl K</kbd></label>
+    <div class="hd-dir"><button class="ib" title="Configurações" onclick="ir('config')"><svg class="i"><use href="#i-cfg"/></svg></button>
+      <button class="ib perigo" id="b-power" title="Desligar Debian" style="display:none" onclick="desligarTudo()"><svg class="i"><use href="#i-power"/></svg></button></div>
+  </header>
+
+  <aside>
+    <button data-p="containers"><svg class="i"><use href="#i-ct"/></svg><span>Containers</span></button>
+    <button data-p="images"><svg class="i"><use href="#i-img"/></svg><span>Images</span></button>
+    <button data-p="volumes"><svg class="i"><use href="#i-vol"/></svg><span>Volumes</span></button>
+    <div class="sep"></div>
+    <button data-p="hub"><svg class="i"><use href="#i-hub"/></svg><span>Hub</span></button>
+    <button data-p="pulls"><svg class="i"><use href="#i-dl"/></svg><span>Downloads</span></button>
+  </aside>
+
+  <main id="main"></main>
+
+  <footer>
+    <span class="eng"><span class="dot" id="ft-dot"></span><span id="ft-eng">Conectando…</span></span>
+    <span id="ft-ram"></span><span id="ft-cpu"></span><span id="ft-disk" class="opc-ft"></span>
+    <span class="esp"></span><span id="ft-ver" class="opc-ft"></span>
+  </footer>
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="fundo" id="fundo"><div class="dlg" id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ic = (n, st='') => `<svg class="i" style="${st}"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tam = (b, d) => { if(!b) return '0 B'; const u=['B','KB','MB','GB','TB']; let i=0; while(b>=1000&&i<4){b/=1000;i++} return b.toFixed(d ?? (i>=2?2:0))+' '+u[i]; };
+const atras = t => { if(!t) return '—'; let s=Math.max(0,Math.floor(Date.now()/1000-t)); if(s<45) return 'agora há pouco'; let m=Math.round(s/60); if(m<60) return `há ${m} minuto${m>1?'s':''}`; let h=Math.round(m/60); if(h<24) return `há ${h} hora${h>1?'s':''}`; let d=Math.round(h/24); if(d<31) return `há ${d} dia${d>1?'s':''}`; let me=Math.round(d/30); return me<12?`há ${me} ${me>1?'meses':'mês'}`:`há ${Math.round(me/12)} ano(s)`; };
+const curto = id => id.replace(/-/g,'').slice(0,12);
+const api = async (url, corpo) => { const r = await fetch(url, corpo===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}); return r.json(); };
+function toast(msg, erro){ const t=$('#toast'); t.textContent=msg; t.className='toast on'+(erro?' erro':''); clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',3800); }
+function ok(r, msg){ if(r.ok===false||r.erro){ toast((r.saida||r.erro||'Erro').trim().split('\n').slice(-2).join(' · '), true); return false; } if(msg) toast(msg); return true; }
+
+let D = {containers:[], images:[], sys:null, jobs:[]};
+let V = {p:'containers', id:null, aba:'logs'};
+let soRodando = false, filtroCt = '', filtroImg = '', selCt = new Set(), selImg = new Set(), graficos = true;
+const hist = {cpu:[], mem:[], porCt:{}};
+let conectado = false, timerLog = null, hubRes = null, hubQ = '';
+
+/* ============ dados */
+async function atualizar(){
+  try{
+    const [c,i,s,j] = await Promise.all([api('/api/containers'),api('/api/imagens'),api('/api/sistema'),api('/api/jobs')]);
+    D = {containers:c, images:i, sys:s, jobs:j}; conectado = true;
+    const rod = c.filter(x=>x.rodando);
+    const cpu = rod.reduce((a,x)=>a+x.cpu,0), mem = rod.reduce((a,x)=>a+x.mem,0);
+    hist.cpu.push(cpu); hist.mem.push(mem); if(hist.cpu.length>60){hist.cpu.shift();hist.mem.shift();}
+    for(const x of rod){ const h = hist.porCt[x.id] ||= {cpu:[],mem:[]}; h.cpu.push(x.cpu); h.mem.push(x.mem); if(h.cpu.length>90){h.cpu.shift();h.mem.shift();} }
+  }catch(e){ conectado = false; }
+  rodape();
+  const foco = document.activeElement;
+  const digitando = foco && /INPUT|TEXTAREA|SELECT/.test(foco.tagName) && $('#main').contains(foco);
+  if(!$('#fundo').classList.contains('on') && !$('#menu').classList.contains('on') && !digitando
+     && !(V.p==='detalhe' && ['exec','inspect','logs'].includes(V.aba))) render();
+}
+function rodape(){
+  const s = D.sys;
+  $('#ft-dot').className = 'dot' + (conectado?'':' off');
+  $('#ft-eng').textContent = conectado ? 'Engine running' : 'Engine stopped';
+  if(!s) return;
+  const rod = D.containers.filter(x=>x.rodando);
+  $('#ft-ram').textContent = `RAM ${tam(s.mem_total-s.mem_livre)} / ${tam(s.mem_total)}`;
+  $('#ft-cpu').textContent = `CPU ${rod.reduce((a,x)=>a+x.cpu,0).toFixed(2)}%`;
+  $('#ft-disk').textContent = `Disco ${tam(s.disco_livre)} livres de ${tam(s.disco_total)}`;
+  $('#ft-ver').textContent = s.versao.replace('version:','udocker');
+}
+
+/* ============ navegação */
+function ir(p, id, aba){ V = {p, id:id||null, aba:aba||'logs'}; fecharMenu(); clearInterval(timerLog); selCt.clear(); selImg.clear(); render(); $('#main').scrollTop=0; }
+document.querySelectorAll('aside button').forEach(b => b.onclick = () => ir(b.dataset.p));
+function render(){
+  document.querySelectorAll('aside button').forEach(b => b.classList.toggle('ativo', b.dataset.p===V.p || (V.p==='detalhe'&&b.dataset.p==='containers') || (V.p==='imgdet'&&b.dataset.p==='images')));
+  ({containers:pgContainers, images:pgImages, volumes:pgVolumes, hub:pgHub, pulls:pgPulls, detalhe:pgDetalhe, config:pgConfig})[V.p]();
+}
+
+/* ============ gráfico */
+function spark(vals, cor, max){
+  const w=600,h=70; if(vals.length<2) vals=[0,...vals,0].slice(-2);
+  const m = Math.max(max||0, ...vals, 0.0001);
+  const pts = vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-2-(v/m)*(h-6)).toFixed(1)}`).join(' ');
+  return `<svg class="graf" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="0,${h} ${pts} ${w},${h}" fill="${cor}22" stroke="none"/>
+    <polyline points="${pts}" fill="none" stroke="${cor}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* ============ CONTAINERS */
+function pgContainers(){
+  const s = D.sys||{cpus:1,mem_total:0};
+  const rod = D.containers.filter(x=>x.rodando);
+  const cpu = rod.reduce((a,x)=>a+x.cpu,0), mem = rod.reduce((a,x)=>a+x.mem,0);
+  let lista = D.containers.filter(c => (!soRodando||c.rodando) && (!filtroCt || (c.nome+' '+c.imagem+' '+c.id).toLowerCase().includes(filtroCt)));
+  $('#main').innerHTML = `
+  <div class="titulo"><h1>Containers</h1><span class="esp"></span><button class="btn pri" onclick="dlgRun()">${ic('play','width:14px')} Run</button></div>
+  ${D.containers.length ? `
+  <div class="stats">
+    <div class="stat"><div class="rot">Uso de CPU dos containers ${ic('info','width:14px;vertical-align:-2px;color:var(--fraco)')}</div>
+      <div class="val">${cpu.toFixed(2)}% <small>/ ${s.cpus*100}% (${s.cpus} CPUs disponíveis)</small></div>${graficos?spark(hist.cpu,'#5b93ff'):''}</div>
+    <div class="stat"><div class="rot">Uso de memória dos containers ${ic('info','width:14px;vertical-align:-2px;color:var(--fraco)')}</div>
+      <div class="val">${tam(mem)} <small>/ ${tam(s.mem_total)}</small></div>${graficos?spark(hist.mem,'#3fb950'):''}</div>
+  </div>
+  <div class="mostrar"><a onclick="graficos=!graficos;render()">${graficos?'Ocultar gráficos':'Mostrar gráficos'}</a></div>
+  <div class="barra-ferr">
+    <label class="campo-busca">${ic('busca','width:16px')}<input placeholder="Pesquisar" value="${esc(filtroCt)}" oninput="filtroCt=this.value.toLowerCase();pgContainers();const i=document.querySelector('.campo-busca input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+    <span class="tgl ${soRodando?'on':''}" onclick="soRodando=!soRodando;render()"><i></i>Mostrar só os containers rodando</span>
+  </div>
+  ${selCt.size?`<div class="sel-barra"><b>${selCt.size} selecionado(s)</b><span style="flex:1"></span>
+     <button class="btn" onclick="emMassa('parar')">${ic('stop','width:14px')} Parar</button>
+     <button class="btn" onclick="emMassa('iniciar')">${ic('play','width:14px')} Iniciar</button>
+     <button class="btn verm" onclick="emMassa('remover')">${ic('lixo','width:16px')} Excluir</button></div>`:''}
+  <div class="tabela"><table>
+    <thead><tr><th class="chk"><input type="checkbox" ${lista.length&&lista.every(c=>selCt.has(c.id))?'checked':''} onchange="lista_sel(this.checked)"></th><th class="st"></th>
+      <th>Nome</th><th>Imagem</th><th class="col-porta">Porta(s)</th><th>CPU (%)</th><th class="col-ini">Último início</th><th style="text-align:right">Ações</th></tr></thead>
+    <tbody>${lista.map(linhaCt).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--mut);padding:30px">Nenhum container corresponde à busca.</td></tr>`}</tbody>
+  </table></div>` : `
+  <div class="vazio">${ic('ct')}<h3>Seus containers rodando aparecem aqui</h3>
+    <p>Um container é um ambiente isolado para o seu código.<br>Baixe uma imagem e rode o primeiro container.</p>
+    <p><button class="btn pri" onclick="ir('hub')">Procurar imagens no Hub</button> &nbsp; <button class="btn" onclick="dlgRun()">Run</button></p></div>`}`;
+  window.lista_sel = v => { lista.forEach(c => v?selCt.add(c.id):selCt.delete(c.id)); render(); };
+}
+function portas(c){ return (c.config.portas||[]).filter(Boolean); }
+function linhaCt(c){
+  const ps = portas(c);
+  return `<tr>
+    <td class="chk"><input type="checkbox" ${selCt.has(c.id)?'checked':''} onchange="this.checked?selCt.add('${c.id}'):selCt.delete('${c.id}');render()"></td>
+    <td class="st"><span class="ponto ${c.rodando?'on':''}" title="${c.rodando?'Rodando':'Parado'}"></span></td>
+    <td><a class="nome-l" onclick="ir('detalhe','${c.id}','logs')">${esc(c.nome)}</a><div class="sub-id">${curto(c.id)}</div></td>
+    <td><a onclick="ir('images')">${esc(c.imagem)}</a></td>
+    <td class="col-porta">${ps.length?ps.map(p=>`<a onclick="abrirPorta('${esc(p)}')">${esc(p)} ${ic('web','width:12px;vertical-align:-1px')}</a>`).join('<br>'):'<span style="color:var(--fraco)">—</span>'}</td>
+    <td>${c.rodando?c.cpu.toFixed(2)+'%':'<span style="color:var(--fraco)">N/A</span>'}</td>
+    <td class="col-ini">${c.ultimo_inicio?atras(c.ultimo_inicio):'<span style="color:var(--fraco)">—</span>'}</td>
+    <td><div class="acoes">
+      ${c.rodando?`<button class="ib sm" title="Parar" onclick="acao('parar','${c.id}')">${ic('stop')}</button>`
+                 :`<button class="ib sm" title="Iniciar" onclick="acao('iniciar','${c.id}')">${ic('play')}</button>`}
+      <button class="ib sm" title="Mais ações" onclick="menuCt(event,'${c.id}')">${ic('mais')}</button>
+      <button class="ib sm perigo" title="Excluir" onclick="remover(['${c.id}'])">${ic('lixo')}</button>
+    </div></td></tr>`;
+}
+function abrirPorta(p){ const host = p.split(':')[0]; window.open(`http://${location.hostname}:${host}`, '_blank'); }
+async function acao(a, id){
+  toast({parar:'Parando…',iniciar:'Iniciando…',reiniciar:'Reiniciando…'}[a]);
+  ok(await api('/api/'+a,{id}), {parar:'Container parado',iniciar:'Container iniciado',reiniciar:'Container reiniciado'}[a]);
+  await atualizar(); if(V.p==='detalhe') render();
+}
+async function remover(ids){
+  const nomes = ids.map(id => D.containers.find(c=>c.id===id)?.nome || id);
+  if(!confirm(`Excluir ${ids.length>1?ids.length+' containers':'o container “'+nomes[0]+'”'}?\nOs arquivos dentro dele serão apagados.`)) return;
+  for(const id of ids) ok(await api('/api/remover',{id}));
+  toast(ids.length>1?'Containers excluídos':'Container excluído'); selCt.clear();
+  if(V.p==='detalhe') ir('containers'); else atualizar();
+}
+async function emMassa(a){
+  const ids=[...selCt]; if(a==='remover') return remover(ids);
+  for(const id of ids) await api('/api/'+a,{id});
+  toast('Pronto'); selCt.clear(); atualizar();
+}
+
+/* ============ menu ⋮ */
+function abrirMenu(ev, itens){
+  ev.stopPropagation(); const m=$('#menu');
+  m.innerHTML = itens.map((it,i)=>it?`<button class="${it.perigo?'perigo':''}" data-i="${i}">${ic(it.ic)}${it.t}</button>`:'<div style="height:1px;background:var(--line);margin:4px 0"></div>').join('');
+  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{fecharMenu(); itens[b.dataset.i].f();});
+  m.classList.add('on');
+  const r=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  m.style.left=Math.max(8,Math.min(r.right-w, innerWidth-w-8))+'px';
+  m.style.top=(r.bottom+h+8>innerHeight? r.top-h-4 : r.bottom+4)+'px';
+}
+function fecharMenu(){ $('#menu').classList.remove('on'); }
+document.addEventListener('click', fecharMenu);
+function menuCt(ev, id){
+  const c = D.containers.find(x=>x.id===id); const ps = portas(c);
+  abrirMenu(ev, [
+    {t:'Ver detalhes', ic:'info', f:()=>ir('detalhe',id,'logs')},
+    ...(ps.length?[{t:'Abrir no navegador', ic:'web', f:()=>abrirPorta(ps[0])}]:[]),
+    {t:'Abrir no terminal', ic:'term', f:()=>ir('detalhe',id,'exec')},
+    {t:'Editar configuração', ic:'cfg', f:()=>dlgEditar(id)},
+    {t:'Copiar ID', ic:'copy', f:()=>{navigator.clipboard?.writeText(id); toast('ID copiado');}},
+    {t:'Reiniciar', ic:'rest', f:()=>acao('reiniciar',id)},
+    null,
+    {t:'Excluir', ic:'lixo', perigo:true, f:()=>remover([id])},
+  ]);
+}
+
+/* ============ DETALHE DO CONTAINER */
+function pgDetalhe(){
+  const c = D.containers.find(x=>x.id===V.id);
+  if(!c){ $('#main').innerHTML = `<div class="vazio"><h3>Container não encontrado</h3><a onclick="ir('containers')">Voltar</a></div>`; return; }
+  const abas = [['logs','Logs'],['inspect','Inspect'],['mounts','Bind mounts'],['exec','Exec'],['stats','Stats']];
+  $('#main').innerHTML = `
+    <div class="migalha"><a onclick="ir('containers')">Containers</a> ${ic('seta','width:14px')} <span>${esc(c.nome)}</span></div>
+    <div class="det-cab"><h1><span class="ponto ${c.rodando?'on':''}"></span>${esc(c.nome)}</h1><span style="flex:1"></span>
+      ${c.rodando?`<button class="ib" title="Parar" onclick="acao('parar','${c.id}')">${ic('stop')}</button>`:`<button class="ib" title="Iniciar" onclick="acao('iniciar','${c.id}')">${ic('play')}</button>`}
+      <button class="ib" title="Reiniciar" onclick="acao('reiniciar','${c.id}')">${ic('rest')}</button>
+      <button class="ib" title="Editar" onclick="dlgEditar('${c.id}')">${ic('cfg')}</button>
+      <button class="ib perigo" title="Excluir" onclick="remover(['${c.id}'])">${ic('lixo')}</button></div>
+    <div class="det-info"><span><a onclick="ir('images')">${esc(c.imagem)}</a></span><span class="sub-id">${curto(c.id)} ${ic('copy','width:12px;cursor:pointer')}</span>
+      ${portas(c).map(p=>`<a onclick="abrirPorta('${esc(p)}')">${esc(p)}</a>`).join(' ')}
+      <span>Status: <b>${c.rodando?'Rodando ('+atras(c.inicio)+')':(c.saida!=null?'Saiu ('+c.saida+')':'Parado')}</b></span>
+      <span>Modo: <b>${esc(c.modo)}</b></span>${c.autostart?'<span><b>Inicia com o tablet</b></span>':''}${c.restart!=='no'?`<span>Restart: <b>${esc(c.restart)}</b></span>`:''}</div>
+    <div class="abas">${abas.map(([k,t])=>`<button class="${V.aba===k?'ativo':''}" onclick="V.aba='${k}';clearInterval(timerLog);render()">${t}</button>`).join('')}</div>
+    <div id="aba"></div>`;
+  const A = $('#aba');
+  if(V.aba==='logs'){
+    A.innerHTML = `<div class="barra-ferr"><span class="tgl on" id="seguir" onclick="this.classList.toggle('on')"><i></i>Acompanhar ao vivo</span><span style="flex:1"></span>
+      <button class="btn" onclick="api('/api/limpar_logs',{id:'${c.id}'}).then(()=>toast('Logs limpos'))">${ic('lixo','width:15px')} Limpar</button></div><pre class="console" id="log">Carregando…</pre>`;
+    const f = async () => { const e=$('#log'); if(!e||!$('#seguir')?.classList.contains('on')) return;
+      const r = await api('/api/logs?id='+c.id); const fim = e.scrollTop+e.clientHeight >= e.scrollHeight-40;
+      e.textContent = r.log || 'Ainda não há logs.'; if(fim) e.scrollTop=e.scrollHeight; };
+    f(); timerLog = setInterval(f, 1500);
+  } else if(V.aba==='inspect'){
+    A.innerHTML = `<pre class="console" id="insp">Carregando…</pre>`;
+    api('/api/inspect?alvo='+encodeURIComponent(c.id)).then(r => { const e=$('#insp'); if(e) e.textContent = JSON.stringify({Id:c.id, Name:c.nome, Image:c.imagem, State:{Running:c.rodando, Pid:c.pid, StartedAt:c.ultimo_inicio?new Date(c.ultimo_inicio*1000).toISOString():null, ExitCode:c.saida}, ExecMode:c.modo, RestartPolicy:c.restart, Autostart:c.autostart, HostConfig:c.config}, null, 2) + '\n\n// udocker inspect\n' + r.saida; });
+  } else if(V.aba==='mounts'){
+    const vs = (c.config.volumes||[]).filter(Boolean);
+    A.innerHTML = vs.length ? `<div class="tabela"><table><thead><tr><th>Origem (tablet)</th><th>Destino (container)</th></tr></thead><tbody>
+      ${vs.map(v=>{const [o,...d]=v.split(':');return `<tr><td style="font-family:var(--mono)">${esc(o)}</td><td style="font-family:var(--mono)">${esc(d.join(':')||o)}</td></tr>`}).join('')}</tbody></table></div>`
+      : `<div class="vazio"><h3>Nenhum bind mount</h3><p>Adicione volumes em <a onclick="dlgEditar('${c.id}')">Editar configuração</a>.</p></div>`;
+  } else if(V.aba==='exec'){
+    A.innerHTML = `<pre class="console" id="exec" style="border-radius:6px 6px 0 0;height:calc(100vh - 370px)"><span style="color:var(--fraco)">Cada comando roda dentro do sistema de arquivos deste container.\nEx.: ls -la /   ·   cat /etc/os-release   ·   apk add curl   ·   apt-get install -y nano\n</span></pre>
+      <div class="exec-linha"><span class="pr" style="color:#7ee787">#</span><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="digite um comando e Enter" onkeydown="if(event.key==='Enter')rodarCmd('${c.id}')"></div>`;
+    setTimeout(()=>$('#cmd')?.focus(), 30);
+  } else if(V.aba==='stats'){
+    const h = hist.porCt[c.id] || {cpu:[],mem:[]};
+    A.innerHTML = c.rodando ? `
+      <div class="graf-grande"><div class="rot" style="color:var(--mut)">Uso de CPU</div><div class="val" style="font-size:20px">${c.cpu.toFixed(2)}%</div>${spark(h.cpu,'#5b93ff').replace('class="graf"','class="g"')}</div>
+      <div class="graf-grande"><div class="rot" style="color:var(--mut)">Uso de memória</div><div class="val" style="font-size:20px">${tam(c.mem)}</div>${spark(h.mem,'#3fb950').replace('class="graf"','class="g"')}</div>
+      <div class="det-info"><span>PID: <b>${c.pid}</b></span><span>Rodando ${atras(c.inicio)}</span></div>`
+      : `<div class="vazio"><h3>O container está parado</h3><p>As estatísticas aparecem quando ele estiver rodando.</p><button class="btn pri" onclick="acao('iniciar','${c.id}')">${ic('play','width:14px')} Iniciar</button></div>`;
+  }
+}
+const histCmd = []; let posHist = 0;
+async function rodarCmd(id){
+  const i=$('#cmd'), o=$('#exec'), cmd=i.value.trim(); if(!cmd) return;
+  histCmd.push(cmd); posHist = histCmd.length;
+  o.insertAdjacentHTML('beforeend', `<span class="pr"># ${esc(cmd)}</span>\n`); i.value=''; i.disabled=true; o.scrollTop=o.scrollHeight;
+  if(cmd==='clear'){ o.innerHTML=''; i.disabled=false; i.focus(); return; }
+  const r = await api('/api/exec',{id, comando:cmd});
+  o.insertAdjacentHTML('beforeend', esc((r.saida||'').replace(/\s+$/,'')) + (r.saida?.trim()?'\n':'') + (r.ok?'':'<span style="color:var(--verm)">[código de saída ≠ 0]</span>\n'));
+  o.scrollTop=o.scrollHeight; i.disabled=false; i.focus();
+}
+document.addEventListener('keydown', e => {
+  if(e.target.id==='cmd' && (e.key==='ArrowUp'||e.key==='ArrowDown')){ e.preventDefault(); posHist=Math.max(0,Math.min(histCmd.length,posHist+(e.key==='ArrowUp'?-1:1))); e.target.value=histCmd[posHist]||''; }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); $('#busca-global').focus(); }
+});
+
+/* ============ IMAGES */
+function pgImages(){
+  const usadas = new Set(D.containers.map(c=>c.imagem));
+  const total = D.images.reduce((a,i)=>a+i.tamanho,0), emUso = D.images.filter(i=>usadas.has(i.nome)).reduce((a,i)=>a+i.tamanho,0);
+  const lista = D.images.filter(i => !filtroImg || i.nome.toLowerCase().includes(filtroImg));
+  $('#main').innerHTML = `
+  <div class="titulo"><h1>Images</h1><span class="esp"></span><button class="btn pri" onclick="ir('hub')">${ic('dl','width:16px')} Pull</button></div>
+  <div class="abas"><button class="ativo">Local</button><button onclick="ir('hub')">Hub</button></div>
+  ${D.images.length?`
+  <div class="barra-ferr"><span style="color:var(--mut)">${tam(emUso)} / ${tam(total)} em uso · ${D.images.length} image${D.images.length>1?'s':''}</span><span style="flex:1"></span>
+    <label class="campo-busca">${ic('busca','width:16px')}<input placeholder="Pesquisar" value="${esc(filtroImg)}" oninput="filtroImg=this.value.toLowerCase();pgImages();const i=document.querySelector('.campo-busca input');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label></div>
+  ${selImg.size?`<div class="sel-barra"><b>${selImg.size} selecionada(s)</b><span style="flex:1"></span><button class="btn verm" onclick="rmi([...selImg])">${ic('lixo','width:16px')} Excluir</button></div>`:''}
+  <div class="tabela"><table><thead><tr><th class="chk"><input type="checkbox" onchange="D.images.forEach(i=>this.checked?selImg.add(i.nome):selImg.delete(i.nome));render()"></th><th class="st"></th>
+    <th>Nome</th><th>Tag</th><th class="col-iid">Image ID</th><th class="col-criado">Criada</th><th>Tamanho</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${lista.map(i=>`<tr>
+      <td class="chk"><input type="checkbox" ${selImg.has(i.nome)?'checked':''} onchange="this.checked?selImg.add('${esc(i.nome)}'):selImg.delete('${esc(i.nome)}');render()"></td>
+      <td class="st"><span class="ponto ${usadas.has(i.nome)?'uso':''}" title="${usadas.has(i.nome)?'Em uso':'Sem uso'}"></span></td>
+      <td><span class="nome-l">${esc(i.repo)}</span></td><td><span class="selo" style="margin:0">${esc(i.tag)}</span></td>
+      <td class="col-iid sub-id">${esc(i.iid)}</td><td class="col-criado">${atras(i.criado)}</td><td>${tam(i.tamanho)}</td>
+      <td><div class="acoes"><button class="ib sm" title="Run" onclick="dlgRun('${esc(i.nome)}')">${ic('play')}</button>
+        <button class="ib sm" title="Mais ações" onclick="menuImg(event,'${esc(i.nome)}')">${ic('mais')}</button>
+        <button class="ib sm perigo" title="Excluir" onclick="rmi(['${esc(i.nome)}'])">${ic('lixo')}</button></div></td></tr>`).join('')}
+  </tbody></table></div>` : `<div class="vazio">${ic('img')}<h3>Nenhuma imagem local</h3><p>Baixe imagens do Docker Hub para criar containers.</p><button class="btn pri" onclick="ir('hub')">Procurar no Hub</button></div>`}`;
+}
+function menuImg(ev, nome){
+  abrirMenu(ev, [
+    {t:'Run', ic:'play', f:()=>dlgRun(nome)},
+    {t:'Pull (atualizar)', ic:'dl', f:()=>puxar(nome)},
+    {t:'Inspect', ic:'info', f:()=>inspImg(nome)},
+    {t:'Copiar nome', ic:'copy', f:()=>{navigator.clipboard?.writeText(nome); toast('Copiado');}},
+    null, {t:'Excluir', ic:'lixo', perigo:true, f:()=>rmi([nome])}]);
+}
+async function inspImg(nome){
+  dlg(`<div class="cab"><h2>${esc(nome)}</h2><button class="ib" onclick="fecharDlg()">${ic('x')}</button></div>
+    <div class="corpo"><pre class="console" id="ii" style="height:60vh">Carregando…</pre></div>`);
+  const r = await api('/api/inspect?alvo='+encodeURIComponent(nome)); $('#ii').textContent = r.saida;
+}
+async function rmi(nomes){
+  const usadas = new Set(D.containers.map(c=>c.imagem));
+  const emUso = nomes.filter(n=>usadas.has(n));
+  if(emUso.length) return toast('Imagem em uso por um container: '+emUso.join(', ')+'. Exclua o container primeiro.', true);
+  if(!confirm(`Excluir ${nomes.length>1?nomes.length+' imagens':'a imagem '+nomes[0]}?`)) return;
+  for(const n of nomes) ok(await api('/api/rmi',{imagem:n}));
+  toast('Imagem excluída'); selImg.clear(); atualizar();
+}
+
+/* ============ VOLUMES (bind mounts usados) */
+function pgVolumes(){
+  const m = {};
+  D.containers.forEach(c => (c.config.volumes||[]).filter(Boolean).forEach(v => { const [o,...d]=v.split(':'); (m[o] ||= []).push({c, d:d.join(':')||o}); }));
+  const ks = Object.keys(m);
+  $('#main').innerHTML = `<div class="titulo"><h1>Volumes</h1></div>
+   ${ks.length?`<div class="tabela"><table><thead><tr><th>Pasta no tablet</th><th>Usado por</th><th>Montado em</th></tr></thead><tbody>
+    ${ks.map(k=>`<tr><td style="font-family:var(--mono)">${esc(k)}</td><td>${m[k].map(x=>`<a onclick="ir('detalhe','${x.c.id}','mounts')">${esc(x.c.nome)}</a>`).join(', ')}</td><td style="font-family:var(--mono)">${m[k].map(x=>esc(x.d)).join('<br>')}</td></tr>`).join('')}</tbody></table></div>`
+   :`<div class="vazio">${ic('vol')}<h3>Nenhum volume</h3><p>No udocker os volumes são pastas do tablet montadas no container (bind mounts).<br>Ex.: <code>/sdcard/Download:/dados</code> ao criar ou editar um container.</p></div>`}`;
+}
+
+/* ============ HUB / PULL */
+const populares = [['alpine','Imagem Linux mínima, só 5 MB'],['debian','Debian GNU/Linux'],['ubuntu','Ubuntu Linux'],['nginx','Servidor web e proxy reverso'],
+  ['python','Linguagem Python'],['node','Node.js'],['redis','Banco chave-valor em memória'],['postgres','Banco de dados relacional'],
+  ['eclipse-mosquitto','Broker MQTT'],['nodered/node-red','Automação visual baseada em fluxos'],['httpd','Servidor web Apache'],['busybox','Utilitários Unix em um só binário']];
+function pgHub(){
+  const itens = hubRes || populares.map(([n,d])=>({nome:n, descricao:d, oficial:!n.includes('/')}));
+  $('#main').innerHTML = `
+  <div class="titulo"><h1>Images</h1><span class="esp"></span></div>
+  <div class="abas"><button onclick="ir('images')">Local</button><button class="ativo">Hub</button></div>
+  <div class="barra-ferr"><label class="campo-busca" style="width:420px">${ic('busca','width:16px')}<input id="hubq" placeholder="Pesquisar no Docker Hub (ex.: nginx, python:3.12)" value="${esc(hubQ)}" onkeydown="if(event.key==='Enter')buscarHub(this.value)"></label>
+    <button class="btn" onclick="buscarHub($('#hubq').value)">Pesquisar</button>
+    <button class="btn pri" onclick="puxar($('#hubq').value)">${ic('dl','width:16px')} Pull</button></div>
+  <h3 style="font-weight:500;margin:6px 0 10px">${hubRes?'Resultados':'Imagens populares'}</h3>
+  <div class="tabela">${itens.map(r=>`<div class="hub-item"><div class="hub-ico">${ic('img')}</div>
+    <div style="flex:1;min-width:0"><b>${esc(r.nome)}</b>${r.oficial?'<span class="selo">Oficial</span>':''}<div style="color:var(--mut);font-size:13px">${esc(r.descricao)}</div></div>
+    <button class="btn" onclick="puxar('${esc(r.nome)}')">${ic('dl','width:15px')} Pull</button>
+    <button class="btn pri" onclick="puxarERodar('${esc(r.nome)}')">${ic('play','width:13px')} Run</button></div>`).join('') || '<div class="vazio">Nada encontrado.</div>'}</div>`;
+}
+async function buscarHub(q){ q=(q||'').trim(); hubQ=q; if(!q){hubRes=null;return render();} toast('Pesquisando…');
+  const r = await api('/api/busca?q='+encodeURIComponent(q)); hubRes = r.itens||[]; if(!r.ok) toast('A busca falhou; use Pull com o nome exato',true); if(V.p!=='hub') ir('hub'); else render(); }
+function buscaGlobal(q){ q=q.trim(); if(!q) return; const l=q.toLowerCase();
+  if(D.containers.some(c=>c.nome.toLowerCase().includes(l))){ filtroCt=l; ir('containers'); }
+  else if(D.images.some(i=>i.nome.toLowerCase().includes(l))){ filtroImg=l; ir('images'); }
+  else buscarHub(q); }
+const comTag = n => n.includes(':') ? n : n+':latest';
+async function puxar(img){ img=(img||'').trim(); if(!img) return; await api('/api/pull',{imagem:img}); toast('Baixando '+img+'…'); ir('pulls'); atualizar(); }
+async function puxarERodar(img){
+  if(D.images.some(i=>i.nome===comTag(img))) return dlgRun(comTag(img));
+  const r = await api('/api/pull',{imagem:img}); toast('Baixando '+img+'… o Run abre quando terminar'); ir('pulls');
+  const t = setInterval(async()=>{ const js=await api('/api/jobs'); const j=js.find(x=>x.id===r.job); if(j?.fim){ clearInterval(t); await atualizar(); if(j.ok) dlgRun(comTag(img)); else toast('Falha ao baixar '+img,true);} }, 2000);
+}
+function pgPulls(){
+  $('#main').innerHTML = `<div class="titulo"><h1>Downloads</h1></div>
+  ${D.jobs.length?D.jobs.map(j=>`<div class="stat" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px">
+     ${ic('dl')}<b style="flex:1">${esc(j.alvo)}</b>
+     <span style="color:${j.fim?(j.ok?'var(--verde)':'var(--verm)'):'var(--azul-l)'}">${j.fim?(j.ok?'Concluído':'Falhou'):'Baixando…'}</span>
+     ${j.fim&&j.ok?`<button class="btn pri" onclick="dlgRun('${esc(comTag(j.alvo))}')">${ic('play','width:13px')} Run</button>`:''}</div>
+     ${j.fim?'':'<div class="prog"><i></i></div>'}
+     <pre class="console" style="height:auto;min-height:0;max-height:150px;margin-top:10px">${esc(j.log.trim().split('\n').slice(-8).join('\n')||'…')}</pre></div>`).join('')
+   : `<div class="vazio">${ic('dl')}<h3>Nenhum download</h3><p>As imagens baixadas pelo Hub aparecem aqui.</p></div>`}`;
+}
+
+/* ============ DIÁLOGOS */
+function dlg(html){ $('#dlg').innerHTML=html; $('#fundo').classList.add('on'); }
+function fecharDlg(){ $('#fundo').classList.remove('on'); render(); }
+$('#fundo').addEventListener('mousedown', e => { if(e.target.id==='fundo') fecharDlg(); });
+
+function linhasPar(id, pares, ph1, ph2){
+  return `<div id="${id}">${(pares.length?pares:[['','']]).map(([a,b])=>parHtml(ph1,ph2,a,b)).join('')}</div>
+    <button class="add" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend', parHtml('${ph1}','${ph2}','',''))">+ Adicionar</button>`;
+}
+function parHtml(p1,p2,a,b){ return `<div class="par"><input class="inp" placeholder="${p1}" value="${esc(a)}"><input class="inp" placeholder="${p2}" value="${esc(b)}"><button class="ib sm" onclick="this.parentElement.remove()">${ic('x','width:16px')}</button></div>`; }
+function lerPares(id, sep){ return [...document.querySelectorAll('#'+id+' .par')].map(p=>{const [a,b]=p.querySelectorAll('input'); return [a.value.trim(), b.value.trim()];}).filter(([a,b])=>a).map(([a,b])=>sep==='='?`${a}=${b}`:(b?`${a}:${b}`:a)); }
+const separa = (lista, sep) => (lista||[]).filter(Boolean).map(x => { const k=x.indexOf(sep); return k<0?[x,'']:[x.slice(0,k), x.slice(k+1)]; });
+
+function formOpcoes(cfg, extra){
+  return `
+    <label class="rot-c">Portas</label>
+    <div class="dica" style="margin:-2px 0 8px">O udocker usa a rede do tablet direto: o serviço do container já responde na própria porta. Mapear só é útil para portas abaixo de 1024.</div>
+    ${linhasPar('f-portas', separa(cfg.portas,':'), 'Porta no tablet', 'Porta do container')}
+    <label class="rot-c">Volumes</label>
+    ${linhasPar('f-vols', separa(cfg.volumes,':'), 'Caminho no tablet', 'Caminho no container')}
+    <label class="rot-c">Variáveis de ambiente</label>
+    ${linhasPar('f-env', separa(cfg.env,'='), 'Variável', 'Valor')}
+    <label class="rot-c">Comando</label><input class="inp" id="f-cmd" value="${esc(cfg.comando||'')}" placeholder="padrão da imagem">
+    <div class="par" style="grid-template-columns:1fr 1fr;margin-top:6px">
+      <div><label class="rot-c">Entrypoint</label><input class="inp" id="f-ent" value="${esc(cfg.entrypoint||'')}"></div>
+      <div><label class="rot-c">Pasta de trabalho</label><input class="inp" id="f-wd" value="${esc(cfg.workdir||'')}"></div></div>
+    ${extra}`;
+}
+const lerCfg = () => ({portas:lerPares('f-portas',':'), volumes:lerPares('f-vols',':'), env:lerPares('f-env','='),
+  comando:$('#f-cmd').value.trim(), entrypoint:$('#f-ent').value.trim(), workdir:$('#f-wd').value.trim(), user:''});
+const selRestart = v => `<select class="inp" id="f-rest">${[['no','Não'],['on-failure','Se der erro'],['always','Sempre']].map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`;
+const selModo = (v, atual) => `<select class="inp" id="f-modo">${[['', atual?'Manter atual ('+atual+')':'Padrão'],['P1','P1 · proot + seccomp'],['P2','P2 · proot (mais compatível)'],['F1','F1 · fakechroot'],['F3','F3 · fakechroot + patchelf']].map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select>`;
+const extraUd = (restart, modo, atual, auto) => `
+  <div class="par" style="grid-template-columns:1fr 1fr"><div><label class="rot-c">Reiniciar automaticamente</label>${selRestart(restart)}</div>
+    <div><label class="rot-c">Modo de execução do udocker</label>${selModo(modo, atual)}</div></div>
+  <label class="tgl ${auto?'on':''}" id="f-auto" style="margin-top:14px" onclick="this.classList.toggle('on')"><i></i>Iniciar junto com o tablet</label>`;
+
+function dlgRun(imagem){
+  if(!D.images.length){ toast('Baixe uma imagem primeiro', true); return ir('hub'); }
+  imagem = imagem || D.images[0].nome;
+  dlg(`<div class="cab"><h2>Rodar um novo container</h2><button class="ib" onclick="fecharDlg()">${ic('x')}</button></div>
+    <div class="corpo">
+      <p class="desc">${D.images.length>1?`<select class="inp" id="f-img">${D.images.map(i=>`<option ${i.nome===imagem?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>`:`<b id="f-img-t">${esc(imagem)}</b>`}</p>
+      <button class="opc aberto" onclick="this.classList.toggle('aberto');$('#opc').style.display=this.classList.contains('aberto')?'':'none'">${ic('seta','width:16px')} Configurações opcionais</button>
+      <div id="opc">
+        <label class="rot-c">Nome do container</label><input class="inp" id="f-nome" placeholder="Um nome aleatório é gerado se ficar vazio">
+        ${formOpcoes({}, extraUd('always','P2','',true))}
+      </div>
+    </div>
+    <div class="pe"><button class="btn" onclick="fecharDlg()">Cancelar</button><button class="btn pri" id="b-run" onclick="rodarNovo('${esc(imagem)}')">Run</button></div>`);
+}
+const adjs=['agil','bravo','calmo','doce','esperto','feliz','gentil','leve','nobre','sabio','sereno','veloz'], subs=['tatu','jacare','sabia','boto','caju','ipe','tucano','onca','mico','arara','lobo','pirarucu'];
+async function rodarNovo(img0){
+  const img = $('#f-img')?.value || img0;
+  const b=$('#b-run'); b.disabled=true; b.textContent='Criando… (pode levar 1 min)';
+  const nome = $('#f-nome').value.trim() || adjs[Math.random()*adjs.length|0]+'_'+subs[Math.random()*subs.length|0];
+  const r = await api('/api/criar',{imagem:img, nome, config:lerCfg(), restart:$('#f-rest').value, modo:$('#f-modo').value,
+    autostart:$('#f-auto').classList.contains('on'), iniciar:true});
+  if(ok(r,'Container '+nome+' criado e iniciado')){ $('#fundo').classList.remove('on'); await atualizar(); ir('detalhe', r.id, 'logs'); }
+  else { b.disabled=false; b.textContent='Run'; }
+}
+function dlgEditar(id){
+  const c = D.containers.find(x=>x.id===id);
+  dlg(`<div class="cab"><h2>Editar ${esc(c.nome)}</h2><button class="ib" onclick="fecharDlg()">${ic('x')}</button></div>
+    <div class="corpo"><label class="rot-c">Nome do container</label><input class="inp" id="f-nome" value="${esc(c.nome)}">
+      ${formOpcoes(c.config, extraUd(c.restart,'',c.modo,c.autostart))}
+      <div class="dica" style="margin-top:12px">As mudanças valem a partir do próximo início do container.</div></div>
+    <div class="pe"><button class="btn" onclick="fecharDlg()">Cancelar</button><button class="btn pri" onclick="salvarEd('${id}')">Salvar</button></div>`);
+}
+async function salvarEd(id){
+  const c = D.containers.find(x=>x.id===id);
+  await api('/api/config',{id, config:lerCfg(), restart:$('#f-rest').value, autostart:$('#f-auto').classList.contains('on')});
+  const nome=$('#f-nome').value.trim(); if(nome&&nome!==c.nome) ok(await api('/api/renomear',{id,nome,antigos:c.nomes}));
+  const modo=$('#f-modo').value; if(modo) ok(await api('/api/modo',{id,modo}));
+  toast('Configuração salva'); $('#fundo').classList.remove('on'); await atualizar(); render();
+}
+
+/* ============ CONFIG */
+function pgConfig(){
+  const s = D.sys||{};
+  $('#main').innerHTML = `<div class="titulo"><h1>Configurações</h1></div>
+   <div class="stats" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+     <div class="stat"><div class="rot">Versão</div><div class="val" style="font-size:16px">${esc((s.versao||'').replace('version:','udocker'))}</div></div>
+     <div class="stat"><div class="rot">CPUs</div><div class="val">${s.cpus||'—'}</div></div>
+     <div class="stat"><div class="rot">Memória</div><div class="val">${tam(s.mem_total)}</div></div>
+     <div class="stat"><div class="rot">Espaço usado pelo udocker</div><div class="val">${tam(s.udocker_tam)}</div></div>
+     <div class="stat"><div class="rot">Disco livre</div><div class="val">${tam(s.disco_livre)}</div></div>
+     <div class="stat"><div class="rot">Painel</div><div class="val" style="font-size:16px">${s.host==='127.0.0.1'?'Só neste tablet':'Aberto na rede'} · :${s.porta}</div></div>
+   </div>
+   <div class="stat" style="margin-top:14px;color:var(--mut);line-height:1.8">
+     <b style="color:var(--txt)">Como funciona</b><br>
+     • O painel liga junto com o Debian quando o tablet liga. Containers com <b style="color:var(--txt)">Iniciar junto com o tablet</b> sobem sozinhos.<br>
+     • Para desligar tudo, use a notificação <b style="color:var(--txt)">Debian ligado → Desligar</b> ou o atalho <b style="color:var(--txt)">Desligar Debian</b>.<br>
+     • O udocker não isola a rede: um serviço na porta 8080 do container responde em <code>localhost:8080</code> do tablet.<br>
+     • Se um container não iniciar, mude o modo de execução em <b style="color:var(--txt)">Editar configuração</b> (P2 costuma ir melhor no Android).
+   </div>`;
+}
+
+function desligarTudo(){
+  const n = D.containers.filter(c=>c.rodando).length;
+  if(!confirm(`Desligar o Debian?${n?`\n${n} container(s) rodando serão parados.`:''}\nEle só volta no próximo boot do tablet ou ao tocar em “Ligar Debian”.`)) return;
+  toast('Desligando…'); window.App.desligar();
+}
+if(window.App) $('#b-power').style.display = '';
+const h0 = location.hash.slice(1); if(['containers','images','volumes','hub','pulls'].includes(h0)) V.p = h0;
+render(); atualizar(); setInterval(atualizar, 2500);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script>
+</body>
+</html>

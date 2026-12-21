@@ -1,0 +1,24 @@
+# APKs do Termux baixados pelo instalador (cache)
+apks/
+
+# Saída da compilação do app Android
+android/build/
+android/*.apk
+android/*.idsig
+
+# Chave de assinatura do app (NUNCA versionar)
+*.keystore
+*.jks
+
+# Chave SSH do PC copiada para o tablet
+tablet/pc.pub
+
+# Logs
+*.log
+
+# Sistema / editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
