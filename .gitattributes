@@ -1,5 +1,7 @@
 # Tudo que roda no Android/Linux precisa de LF
 *.sh     text eol=lf
+*.c      text eol=lf
+proot-uidmap text eol=lf
 *.py     text eol=lf
 *.js     text eol=lf
 *.html   text eol=lf

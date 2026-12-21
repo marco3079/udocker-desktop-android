@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [Não lançado]
+
+### Adicionado
+- `apps/financas`: sistema-financeiro-pessoal no udocker (PostgreSQL, API, site e atualizador próprio).
+
+### Corrigido
+- O painel agora religa sozinho se cair; antes, só o Debian era supervisionado.
+- `/api/sistema` media o disco a cada consulta e travava o tablet (27 s → 0,3 s). A medição passou a ser
+  feita em segundo plano, uma vez por hora.
+- A tela não acumula mais consultas quando o painel demora a responder.
+- Containers que já rodavam quando o painel reinicia voltam a seguir a política de reinício.
+
 ## [1.0.0] — 2026-12-20
 
 ### Adicionado

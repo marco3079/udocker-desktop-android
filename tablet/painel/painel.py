@@ -343,6 +343,23 @@ def job(tipo, alvo, args):
 
 
 # ---------------------------------------------------------------- sistema
+# Tamanho do udocker em disco: percorrer tudo leva dezenas de segundos no proot e trava os containers,
+# então é medido em segundo plano, uma vez por hora, e a tela lê o último valor.
+tamanho_udocker = 0
+
+
+def medir_disco():
+    global tamanho_udocker
+    time.sleep(300)       # deixa os containers subirem primeiro
+    while True:
+        try:
+            d = raiz_udocker()
+            tamanho_udocker = tamanho_dir(d) if os.path.isdir(d) else 0
+        except Exception:
+            pass
+        time.sleep(3600)
+
+
 def info_sistema():
     d = raiz_udocker()
     uso = shutil.disk_usage(d if os.path.isdir(d) else "/")
@@ -363,7 +380,7 @@ def info_sistema():
         carga = (0, 0, 0)
     return {"versao": ver.strip().splitlines()[0] if ver.strip() else "?",
             "disco_total": uso.total, "disco_livre": uso.free,
-            "udocker_tam": tamanho_dir(d) if os.path.isdir(d) else 0,
+            "udocker_tam": tamanho_udocker,
             "mem_total": mem_total, "mem_livre": mem_livre, "carga": carga,
             "cpus": os.cpu_count(), "host": HOST, "porta": PORT}
 
@@ -561,8 +578,23 @@ class H(BaseHTTPRequestHandler):
         return self.resp({"erro": "ação desconhecida"}, 404)
 
 
+class Adotado:
+    """Container que já rodava quando o painel (re)iniciou: não é filho dele, então espera olhando o PID."""
+    def __init__(self, pid):
+        self.pid = pid
+
+    def wait(self):
+        while vivo(self.pid):
+            time.sleep(3)
+        return -1
+
+
 def autostart():
     time.sleep(2)
+    with trava:
+        adotados = [(cid, c["pid"]) for cid, c in estado["containers"].items() if vivo(c.get("pid"))]
+    for cid, pid in adotados:
+        threading.Thread(target=esperar, args=(cid, Adotado(pid)), daemon=True).start()
     for c in listar_containers():
         m = meta(c["id"])
         if m.get("autostart") and not c["rodando"]:
@@ -576,6 +608,7 @@ if __name__ == "__main__":
             if not vivo(c.get("pid")):
                 c["pid"] = None
     threading.Thread(target=coletor, daemon=True).start()
+    threading.Thread(target=medir_disco, daemon=True).start()
     threading.Thread(target=autostart, daemon=True).start()
     srv = ThreadingHTTPServer((HOST, PORT), H)
     print(f"Painel udocker em http://{HOST}:{PORT}", flush=True)

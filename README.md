@@ -211,6 +211,7 @@ container responde em `127.0.0.1:8080` do tablet (e na rede, se escutar em `0.0.
 ├── scripts/                 Scripts do PC (PowerShell)
 │   ├── parear.ps1  instalar.ps1  configurar-ssh.ps1
 │   └── atualizar.ps1  instalar-apk.ps1  gerar-icones.ps1
+├── apps/financas/           exemplo: sistema financeiro (PostgreSQL + API + site)
 └── docs/                    imagens e solução de problemas
 ```
 

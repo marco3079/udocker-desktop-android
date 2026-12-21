@@ -1,5 +1,4 @@
 #!/data/data/com.termux/files/usr/bin/sh
 # Reinicia só o painel (sem derrubar o Debian nem os containers).
-pkill -f "python3 painel.py"
-sleep 1
-nohup proot-distro login debian -- sh -c "cd /root/painel && exec python3 painel.py >> /root/painel.log 2>&1" >/dev/null 2>&1 </dev/null &
+# Quem sobe de novo é o laço do iniciar-debian.sh: assim o painel nunca fica fora do supervisor.
+pkill -f "^python3 painel.py"

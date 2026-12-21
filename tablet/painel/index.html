@@ -658,7 +658,7 @@ function desligarTudo(){
 }
 if(window.App) $('#b-power').style.display = '';
 const h0 = location.hash.slice(1); if(['containers','images','volumes','hub','pulls'].includes(h0)) V.p = h0;
-render(); atualizar(); setInterval(atualizar, 2500);
+render(); atualizar(); (async function ciclo(){ for(;;){ await new Promise(r=>setTimeout(r, document.hidden ? 15000 : 2500)); await atualizar(); } })();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script>
 </body>

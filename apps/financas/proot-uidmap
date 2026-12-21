@@ -1,0 +1,25 @@
+#!/bin/sh
+# Wrapper do proot para o udocker: dentro do proot-distro o udocker se vê como root e roda TODO contêiner com
+# "-0" (root falso). Programas que se recusam a rodar como root (PostgreSQL) precisam de outro uid.
+# Para um contêiner listado em /root/.udocker/uidmap/<id-do-contêiner> (conteúdo "uid:gid"), troca "-0" por
+# "-i uid:gid". Os demais contêineres seguem exatamente como antes.
+REAL=/root/.udocker/bin/proot-arm64-4_8_0
+raiz=""; anterior=""
+for a in "$@"; do
+  [ "$anterior" = "-r" ] && raiz="$a"
+  anterior="$a"
+done
+mapa=""
+for f in /root/.udocker/uidmap/*; do
+  [ -f "$f" ] || continue
+  case "$raiz" in */containers/"$(basename "$f")"/*) mapa=$(cat "$f") ;; esac
+done
+if [ -n "$mapa" ]; then
+  n=$#; i=0
+  while [ "$i" -lt "$n" ]; do
+    a=$1; shift
+    if [ "$a" = "-0" ]; then set -- "$@" -i "$mapa"; else set -- "$@" "$a"; fi
+    i=$((i + 1))
+  done
+fi
+exec "$REAL" "$@"
